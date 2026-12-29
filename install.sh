@@ -35,16 +35,54 @@ fi
 
 arch=$(uname -m)
 
-if [[ $arch == "x86_64" || $arch == "x64" || $arch == "amd64" ]]; then
-    arch="64"
-elif [[ $arch == "aarch64" || $arch == "arm64" ]]; then
-    arch="arm64-v8a"
-elif [[ $arch == "s390x" ]]; then
-    arch="s390x"
-else
-    arch="64"
-    echo -e "${red}检测架构失败，使用默认架构: ${arch}${plain}"
-fi
+case "$arch" in
+    x86_64|x64|amd64)
+        arch="64"
+        ;;
+    i386|i486|i586|i686|x86)
+        arch="32"
+        ;;
+    aarch64|arm64)
+        arch="arm64-v8a"
+        ;;
+    armv7l|armv7)
+        arch="arm32-v7a"
+        ;;
+    armv6l|armv6)
+        arch="arm32-v6"
+        ;;
+    armv5l|armv5|arm)
+        arch="arm32-v5"
+        ;;
+    riscv64)
+        arch="riscv64"
+        ;;
+    s390x)
+        arch="s390x"
+        ;;
+    ppc64)
+        arch="ppc64"
+        ;;
+    ppc64le)
+        arch="ppc64le"
+        ;;
+    mips)
+        arch="mips32"
+        ;;
+    mipsel)
+        arch="mips32le"
+        ;;
+    mips64)
+        arch="mips64"
+        ;;
+    mips64el)
+        arch="mips64le"
+        ;;
+    *)
+        echo -e "${red}检测架构失败：${arch} 暂不支持${plain}"
+        exit 2
+        ;;
+esac
 
 echo "架构: ${arch}"
 
@@ -138,7 +176,7 @@ install_V2bX() {
             exit 1
         fi
         echo -e "检测到 V2bX 最新版本：${last_version}，开始安装"
-        wget --no-check-certificate -N --progress=bar -O /usr/local/V2bX/V2bX-linux.zip https://github.com/musicclub1563/V2bX/releases/download/${last_version}/V2bX-linux-${arch}.zip
+        wget -N --progress=bar -O /usr/local/V2bX/V2bX-linux.zip https://github.com/musicclub1563/V2bX/releases/download/${last_version}/V2bX-linux-${arch}.zip
         if [[ $? -ne 0 ]]; then
             echo -e "${red}下载 V2bX 失败，请确保你的服务器能够下载 Github 的文件${plain}"
             exit 1
@@ -147,7 +185,7 @@ install_V2bX() {
         last_version=$1
         url="https://github.com/musicclub1563/V2bX/releases/download/${last_version}/V2bX-linux-${arch}.zip"
         echo -e "开始安装 V2bX $1"
-        wget --no-check-certificate -N --progress=bar -O /usr/local/V2bX/V2bX-linux.zip ${url}
+        wget -N --progress=bar -O /usr/local/V2bX/V2bX-linux.zip ${url}
         if [[ $? -ne 0 ]]; then
             echo -e "${red}下载 V2bX $1 失败，请确保此版本存在${plain}"
             exit 1
